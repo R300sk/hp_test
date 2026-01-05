@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ktorej fakulte patríš? - Harry Potter Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #d4af37, #f0e68c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            color: #b0b0b0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d4af37, #f0e68c);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            font-size: 0.9em;
+            color: #d4af37;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .answer-btn {
+            padding: 15px 20px;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            background: rgba(212, 175, 55, 0.05);
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .answer-btn:hover {
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.15);
+            transform: translateX(5px);
+        }
+
+        .answer-btn:active {
+            background: rgba(212, 175, 55, 0.3);
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .result-container.active {
+            display: block;
+        }
+
+        .result-house {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 30px 0;
+            padding: 30px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .gryffindor {
+            background: linear-gradient(135deg, #740001, #ae0001);
+            border: 2px solid #d4af37;
+        }
+
+        .ravenclaw {
+            background: linear-gradient(135deg, #0e1a40, #222f5b);
+            border: 2px solid #0e1a40;
+        }
+
+        .hufflepuff {
+            background: linear-gradient(135deg, #3d2817, #7f6642);
+            border: 2px solid #d4af37;
+        }
+
+        .slytherin {
+            background: linear-gradient(135deg, #1a472a, #2a5f3a);
+            border: 2px solid #0e713b;
+        }
+
+        .house-description {
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin: 20px 0;
+            color: #e0e0e0;
+        }
+
+        .scores {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .score-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #d4af37;
+        }
+
+        .score-label {
+            font-size: 0.9em;
+            color: #b0b0b0;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .restart-btn {
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: #d4af37;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: #f0e68c;
+            transform: scale(1.05);
+        }
+
+        .comparison {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #d4af37;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .comparison h3 {
+            color: #d4af37;
+            margin-bottom: 10px;
+        }
+
+        .comparison-text {
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Ktorej fakulte patríš? ⚡</h1>
+            <p class="subtitle">Zistni svoju fakultu v Rokforde (Hogwarts)</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div id="quiz">
+            <!-- Otázky sa budú generovať tu -->
+        </div>
+
+        <div id="results" class="result-container">
+            <!-- Výsledky sa budú zobrazovať tu -->
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                text: "Keď sa musíš rozhodnúť v dôležitej situácii, čím sa riadíš?",
+                answers: [
+                    { text: "Inštinktom a svojimi pocitmi", scores: { gryffindor: 3, ravenclaw: 0, hufflepuff: 1, slytherin: 1 } },
+                    { text: "Racionálnym rozmýšľaním a analýzou", scores: { gryffindor: 0, ravenclaw: 3, hufflepuff: 0, slytherin: 1 } },
+                    { text: "Svojimi hodnotami a lojalitou", scores: { gryffindor: 1, ravenclaw: 0, hufflepuff: 3, slytherin: 0 } },
+                    { text: "Tým, čo mi prinesie najviac výhod", scores: { gryffindor: 0, ravenclaw: 0, hufflepuff: 0, slytherin: 3 } }
+                ]
+            },
+            {
+                text: "Ako najrad tráviš voľný čas?",
+                answers: [
+                    { text: "Vzrušujúcimi a nebezpečnými aktivitami", scores: { gryffindor: 3, ravenclaw: 0, hufflepuff: 1, slytherin: 1 } },
+                    { text: "Učením sa nového, čítaním, štúdiom", scores: { gryffindor: 0, ravenclaw: 3, hufflepuff: 1, slytherin: 0 } },
+                    { text: "S priateľmi a blízkymi ľuďmi", scores: { gryffindor: 1, ravenclaw: 0, hufflepuff: 3, slytherin: 0 } },
+                    { text: "Aktivitami, kde som v kontrole alebo sám", scores: { gryffindor: 0, ravenclaw: 1, hufflepuff: 0, slytherin: 3 } }
+                ]
+            },
+            {
+                text: "Keď sa objavia problémy, ty:",
+                answers: [
+                    { text: "Ihneď skočíš do akcie bez dlhého váhania", scores: { gryffindor: 3, ravenclaw: 0, hufflepuff: 1, slytherin: 1 } },
+                    { text: "Prvý si situáciu dôkladne premyslíš a naplánuješ", scores: { gryffindor: 0, ravenclaw: 3, hufflepuff: 0, slytherin: 1 } },
+                    { text: "Pomôžeš ostatným, ktorí to potrebujú", scores: { gryffindor: 1, ravenclaw: 0, hufflepuff: 3, slytherin: 0 } },
+                    { text: "Vidíš to ako príležitosť na postup", scores: { gryffindor: 0, ravenclaw: 0, hufflepuff: 0, slytherin: 3 } }
+                ]
+            },
+            {
+                text: "Čo ľudia na tebe oceňujú najviac?",
+                answers: [
+                    { text: "Moju odváhu a schopnosť viesť", scores: { gryffindor: 3, ravenclaw: 0, hufflepuff: 0, slytherin: 1 } },
+                    { text: "Moju múdrosť a schopnosť pochopiť veci", scores: { gryffindor: 0, ravenclaw: 3, hufflepuff: 0, slytherin: 1 } },
+                    { text: "Moju lojalitu a ľudskosť", scores: { gryffindor: 1, ravenclaw: 0, hufflepuff: 3, slytherin: 0 } },
+                    { text: "Moju determinovanosť a schopnosť dosiahnuť ciele", scores: { gryffindor: 0, ravenclaw: 1, hufflepuff: 0, slytherin: 3 } }
+                ]
+            },
+            {
+                text: "Čo ťa naozaj motivuje?",
+                answers: [
+                    { text: "Možnosť preukázať svoju odváhu a čnosť", scores: { gryffindor: 3, ravenclaw: 0, hufflepuff: 0, slytherin: 1 } },
+                    { text: "Možnosť objaviť nové veci a rozumieť svetu", scores: { gryffindor: 0, ravenclaw: 3, hufflepuff: 1, slytherin: 0 } },
+                    { text: "Možnosť pomáhať ostatným a robiť dobro", scores: { gryffindor: 1, ravenclaw: 0, hufflepuff: 3, slytherin: 0 } },
+                    { text: "Možnosť dosiahnuť moc, úspech a uznanie", scores: { gryffindor: 0, ravenclaw: 1, hufflepuff: 0, slytherin: 3 } }
+                ]
+            },
+            {
+                text: "V tímovej práci si väčšinou:",
+                answers: [
+                    { text: "Tým, kto vedie a inšpiruje ostatných", scores: { gryffindor: 3, ravenclaw: 1, hufflepuff: 0, slytherin: 1 } },
+                    { text: "Tým, kto vymýšľa stratégiu a plány", scores: { gryffindor: 0, ravenclaw: 3, hufflepuff: 1, slytherin: 1 } },
+                    { text: "Spoľahlivým členom, na ktorého sa všetci môžu spoľahnúť", scores: { gryffindor: 0, ravenclaw: 0, hufflepuff: 3, slytherin: 0 } },
+                    { text: "Viac sám sebe, so svojimi vlastnými cieľmi", scores: { gryffindor: 0, ravenclaw: 0, hufflepuff: 0, slytherin: 3 } }
+                ]
+            },
+            {
+                text: "Ako zvyčajne reaguješ na neúspech?",
+                answers: [
+                    { text: "Postavím sa a skúsim znova s dvojnásobnou silou", scores: { gryffindor: 3, ravenclaw: 0, hufflepuff: 1, slytherin: 1 } },
+                    { text: "Analyzujem, čo sa stalo, a učím sa z chyby", scores: { gryffindor: 0, ravenclaw: 3, hufflepuff: 1, slytherin: 0 } },
+                    { text: "Poprosím pomoc tých, ktorým verím", scores: { gryffindor: 0, ravenclaw: 0, hufflepuff: 3, slytherin: 0 } },
+                    { text: "Považujem si to a lepšie sa pripravím nabudúce", scores: { gryffindor: 0, ravenclaw: 1, hufflepuff: 0, slytherin: 3 } }
+                ]
+            },
+            {
+                text: "Ktorá hodnota je pre teba najdôležitejšia?",
+                answers: [
+                    { text: "Čnosť a hrdinstvo", scores: { gryffindor: 3, ravenclaw: 0, hufflepuff: 1, slytherin: 0 } },
+                    { text: "Múdrosť a poznávanie", scores: { gryffindor: 0, ravenclaw: 3, hufflepuff: 0, slytherin: 0 } },
+                    { text: "Lojalita a ľudskosť", scores: { gryffindor: 0, ravenclaw: 0, hufflepuff: 3, slytherin: 0 } },
+                    { text: "Úspech a moc", scores: { gryffindor: 0, ravenclaw: 0, hufflepuff: 0, slytherin: 3 } }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let scores = { gryffindor: 0, ravenclaw: 0, hufflepuff: 0, slytherin: 0 };
+
+        const houseData = {
+            gryffindor: {
+                name: "🔥 GRYFFINDOR 🔥",
+                color: "gryffindor",
+                description: "Fakulta Leva je známa svojou odvahou, hrdinstvom a odhodlaním čeliť výzvam. Gryffindorčania sú prirodzení lídri, ktorí premýšľajú menej a konajú viac. Žijú podľa princípov čnosti a dobra.",
+                comparison: "Gryffindor vs Ravenclaw: Gryffindorčania konajú prvý a premýšľajú neskôr - sú orientovaní na akciu a vedení emóciami a princípmi. Ravenclawčania premýšľajú prvý a konajú neskôr - sú orientovaní na rozum a vedení logikou a poznaním. Gryffindor je 'srdce', Ravenclaw je 'mozog'."
+            },
+            ravenclaw: {
+                name: "🧠 RAVENCLAW 🧠",
+                color: "ravenclaw",
+                description: "Fakulta Orla je slávna intelektom, kreativitou a vášňou pre poznávanie. Ravenclawčania sú myslitelia a stratégovia, ktorí si radi učia nové veci a analyzujú problémy z rôznych uhlov.",
+                comparison: "Ravenclaw vs Gryffindor: Ravenclawčania sú motivovaní poznaním a logickým pochopením sveta. Gryffindorčania sú motivovaní odvahou a čnosťou. Ravenclawčania sa pýtajú 'ako?' a 'prečo?', Gryffindorčania sa pýtajú 'je to správne?'."
+            },
+            hufflepuff: {
+                name: "⚫ HUFFLEPUFF ⚫",
+                color: "hufflepuff",
+                description: "Fakulta Meďaveďa je slávna lojalitou, pracovitosťou a empatií. Hufflepuffčania sú spoľahliví priatelia, ktorí vážia komunitu a vzájomné vzťahy.",
+                comparison: "Hufflepuff je vyrovnávač medzi ostatnými fakultami - niečo z Gryffindorskej odvahy, niečo z Ravenclawskej múdrosti, ale hlavne ich definuje lojalita a starostlivosť o ostatných."
+            },
+            slytherin: {
+                name: "🐍 SLYTHERIN 🐍",
+                color: "slytherin",
+                description: "Fakulta Hada je slávna ambíciou, pragmatizmom a schopnosťou dosiahnuť ciele. Slytherini sú pragmatici, ktorí vedia, čo chcú, a nemajú strach to dosiahnuť.",
+                comparison: "Slytherin sa často považuje za 'zlú' fakultu, ale len preto, že nie sú viazaní tradičnými pravidlami. Zaoberajú sa mocou a kontrolou tam, kde Gryffindorčania sa zaoberajú čnosťou a Ravenclawčania poznaním."
+            }
+        };
+
+        function initQuiz() {
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const quiz = document.getElementById('quiz');
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            if (currentQuestion >= questions.length) {
+                showResults();
+                return;
+            }
+
+            const question = questions[currentQuestion];
+            const html = `
+                <div class="question-container active">
+                    <div class="question-number">Otázka ${currentQuestion + 1} z ${questions.length}</div>
+                    <div class="question-text">${question.text}</div>
+                    <div class="answers">
+                        ${question.answers.map((answer, index) => `
+                            <button class="answer-btn" onclick="selectAnswer(${index})">
+                                ${answer.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            quiz.innerHTML = html;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectAnswer(answerIndex) {
+            const answer = questions[currentQuestion].answers[answerIndex];
+            
+            // Prida skóre
+            for (const house in answer.scores) {
+                scores[house] += answer.scores[house];
+            }
+
+            currentQuestion++;
+            renderQuestion();
+        }
+
+        function showResults() {
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('results').classList.add('active');
+
+            // Nájdi fakultu s najväčším skóre
+            let maxScore = 0;
+            let resultHouse = 'gryffindor';
+            for (const house in scores) {
+                if (scores[house] > maxScore) {
+                    maxScore = scores[house];
+                    resultHouse = house;
+                }
+            }
+
+            const house = houseData[resultHouse];
+            const resultsDiv = document.getElementById('results');
+
+            const resultsHtml = `
+                <h2>Tvoj výsledok!</h2>
+                <div class="result-house ${house.color}">
+                    ${house.name}
+                </div>
+                <div class="house-description">
+                    ${house.description}
+                </div>
+
+                <div class="scores">
+                    <div class="score-item">
+                        <div class="score-label">🔥 Griffindor</div>
+                        <div class="score-value">${scores.gryffindor}</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">🧠 Ravenclaw</div>
+                        <div class="score-value">${scores.ravenclaw}</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">⚫ Hufflepuff</div>
+                        <div class="score-value">${scores.hufflepuff}</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">🐍 Slytherin</div>
+                        <div class="score-value">${scores.slytherin}</div>
+                    </div>
+                </div>
+
+                <div class="comparison">
+                    <h3>Čo to znamená?</h3>
+                    <div class="comparison-text">${house.comparison}</div>
+                </div>
+
+                <button class="restart-btn" onclick="location.reload()">🔄 Skúsiť znova</button>
+            `;
+
+            resultsDiv.innerHTML = resultsHtml;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Spusti test
+        initQuiz();
+    </script>
+</body>
+</html>
